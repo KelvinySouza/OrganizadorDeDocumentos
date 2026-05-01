@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: documentos
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/documentos
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OCR_PROVIDER: ${OCR_PROVIDER:-tesseract}
+      OCR_SPACE_API_KEY: ${OCR_SPACE_API_KEY}
+      PORT: 4000
+      NODE_ENV: production
+    depends_on:
+      - postgres
+    volumes:
+      - ./backend/uploads:/app/uploads
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
